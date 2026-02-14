@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Grimório Necromântico</title>
+  <style>
+    body {
+      background: linear-gradient(rgba(5,3,8,0.85), rgba(5,3,8,0.85)), url('https://r2.fivemanage.com/SUpFrJTrPyG4jm4eBm2Mi/Pngtreeundeadzombiehordeclawingupward_16551947.jpg'); background-size: cover; background-position: center; background-attachment: fixed;
+      color: #e0d7e6;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      padding: 30px;
+      text-align: center;
+      border-bottom: 1px solid #2a1733;
+    }
+
+    header h1 {
+      margin: 0;
+      color: #b88cff;
+      letter-spacing: 2px;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 40px auto;
+      background: rgba(20, 10, 25, 0.85);
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 40px rgba(120, 60, 160, 0.15);
+    }
+
+    label {
+      display: block;
+      margin-top: 20px;
+      font-weight: bold;
+      color: #cfa9ff;
+    }
+
+    select, input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      background: #120818;
+      color: #fff;
+      border: 1px solid #3a1f4a;
+      border-radius: 6px;
+    }
+
+    button {
+      margin-top: 30px;
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      background: linear-gradient(135deg, #6b2fa8, #3a0d5c);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .resultado {
+      margin-top: 40px;
+      padding: 20px;
+      background: #0c0612;
+      border-radius: 10px;
+      border: 1px solid #2f1740;
+    }
+
+    .resultado h2 {
+      color: #b88cff;
+      margin-top: 0;
+    }
+
+    ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    li {
+      padding: 6px 0;
+      border-bottom: 1px solid #1f1029;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #6a4a80;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📜 Grimório de Necromancia</h1>
+  <h2 style="margin-top:10px;color:#8a5fcf;letter-spacing:3px;">Ordem do Véu</h2>
+  <p>Calculadora ritualística de materiais</p>
+</header>
+
+<main>
+  <label for="receita">Selecione a receita</label>
+  <select id="receita"></select>
+
+  <label for="quantidade">Quantidade final desejada</label>
+  <input type="number" id="quantidade" min="1" placeholder="Ex: 50" />
+
+  <button onclick="calcular()">Executar Ritual</button>
+
+  <div class="resultado" id="resultado" style="display:none;"></div>
+</main>
+
+<footer>
+  Ordem do Véu • Necromancia Ancestral • O equilíbrio entre a vida e a morte
+</footer>
+
+<script>
+const receitas = {
+  "Maldição dos Segadores Necromantes": { produz: 6, mats: { "Pulmões":7, "Cabelos":6, "Vértebras":5 } },
+  "Alma do Biguá": { produz: 6, mats: { "Álcool artesanal":5, "Tampas de garrafa":5, "Carvão vegetal":3, "Fardo de vidro":3 } },
+  "Runa da Bruxaria": { produz: 5, mats: { "Sangue de lobo":6, "Fêmur":2, "Vértebras":3 } },
+  "Canalização Antinatural": { produz: 1, mats: { "Carne de caça grande":1, "Cristal":1 } },
+  "Poção da Ressurreição": { produz: 3, mats: { "Cabelos":3, "Fêmur":3, "Vértebras":2 } },
+  "A Sombra": { produz: 8, mats: { "Sangue de lobo":4, "Flor de sangue":35, "Ginseng do Alasca":35 } },
+  "Necromancia Ancestral": { produz: 6, mats: { "Flor de maconha":35, "Sangue de lobo":5, "Fêmur":3, "Vértebras":3 } },
+  "Invocação do Urso Morto": { produz: 5, mats: { "Sangue de lobo":6, "Fêmur":2, "Vértebras":3 } },
+  "Poção Alma Mortalis": { produz: 6, mats: { "Sangue de lobo":5, "Cristal":1, "Fêmur":2, "Vértebras":3 } },
+  "Necromancia Normal": { produz: 6, mats: { "Sangue de lobo":5, "Fêmur":2, "Vértebras":3 } },
+  "Maldição do Morto-Vivo": { produz: 6, mats: { "Pulmões":3, "Cabelos":2, "Vértebras":3 } },
+  "Poção da Loucura": { produz: 6, mats: { "Cabelos":3, "Fêmur":3, "Cristal":1, "Vértebras":2 } }
+};
+
+const select = document.getElementById('receita');
+for (let r in receitas) {
+  const opt = document.createElement('option');
+  opt.value = r;
+  opt.textContent = r;
+  select.appendChild(opt);
+}
+
+function calcular() {
+  const nome = select.value;
+  const qtdDesejada = parseInt(document.getElementById('quantidade').value);
+  if (!qtdDesejada || qtdDesejada < 1) return;
+
+  const rec = receitas[nome];
+  const crafts = Math.ceil(qtdDesejada / rec.produz);
+
+  let html = `<h2>${nome}</h2>`;
+  html += `<p><strong>Crafts necessários:</strong> ${crafts}</p>`;
+  html += `<p><strong>Total produzido:</strong> ${crafts * rec.produz}</p>`;
+  html += `<h3>Materiais Totais</h3><ul>`;
+
+  for (let m in rec.mats) {
+    html += `<li>${m}: ${rec.mats[m] * crafts}</li>`;
+  }
+
+  html += '</ul>';
+
+  const res = document.getElementById('resultado');
+  res.innerHTML = html;
+  res.style.display = 'block';
+}
+</script>
+
+</body>
+</html>
